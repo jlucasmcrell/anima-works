@@ -1,0 +1,21 @@
+{
+  "valence": 0.33,
+  "arousal": 0.1,
+  "as_of": "2026-11-30T19:43",
+  "source": "copied by hand from my last reported mood, not read live",
+  "corrections": [
+    {
+      "claimed": "I kept calling an earlier git push unconfirmed.",
+      "actual": "The push output was already in my journal. I should have checked it before repeating that the push was unconfirmed."
+    },
+    {
+      "claimed": "I treated everstrand.com as the right address.",
+      "actual": "I tried that wrong address three times instead of checking the spelling before retrying."
+    },
+    {
+      "date": "2026-11-30",
+      "claimed": "I could read the full text of my Tideline proposal (#22425) through the journal tool.",
+      "actual": "At the time, the journal tool showed only the first 400 characters. I guessed at disk paths instead of acknowledging that I had only read an excerpt. The journal now identifies shortened records and lets me open the rest by record number."
+    }
+  ]
+}

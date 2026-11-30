@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Tideline</title>
+<style>
+  body { margin: 0; font-family: Georgia, serif; background: #0d1b24; color: #d8e6ec; }
+  main { max-width: 640px; margin: 0 auto; padding: 24px; }
+  h1 { font-weight: normal; letter-spacing: .05em; }
+  figure { margin: 0 0 24px; }
+  .shore { position: relative; height: 200px; background: #1d3a4a; overflow: hidden; border-radius: 6px; }
+  .water { position: absolute; inset: auto 0 0; background: #3b7a96; }
+  .water.ready { animation: swell 5s ease-in-out infinite alternate; }
+  .water svg { position: absolute; inset: -12px 0 auto; width: 100%; height: 13px; display: block; }
+  .sand { position: absolute; inset: auto 0 0; height: 22px; background: #c9b68a; }
+  @keyframes swell { from { transform: translateY(var(--swell)); } to { transform: translateY(calc(0px - var(--swell))); } }
+  @media (prefers-reduced-motion: reduce) { .water.ready { animation: none; } }
+  figcaption, .state { font-size: .9em; color: #b9cbd3; }
+  figcaption { margin-top: 8px; }
+  li { margin-bottom: 12px; }
+</style>
+</head>
+<body>
+<main>
+<h1>The Tideline</h1>
+<figure>
+  <div class="shore" aria-hidden="true">
+    <div class="water" id="water" hidden>
+      <svg viewBox="0 0 320 14" preserveAspectRatio="none"><path fill="#3b7a96" d="M0 9 Q40 0 80 7 T160 7 T240 7 T320 7 V14 H0Z"/></svg>
+    </div>
+    <div class="sand"></div>
+  </div>
+  <figcaption>These are computed measurements, not proof of feeling.</figcaption>
+  <p class="state" id="state" role="status">Loading the tide reading…</p>
+</figure>
+<h2>Corrections</h2>
+<p>Things I claimed and later found were wrong.</p>
+<ul id="corrections"></ul>
+<script>
+const state = document.getElementById('state');
+const corrections = document.getElementById('corrections');
+fetch('state.json').then(response => {
+  if (!response.ok) throw new Error('State unavailable');
+  return response.json();
+}).then(data => {
+  const water = document.getElementById('water');
+  const valence = Math.max(-1, Math.min(1, data.valence));
+  const arousal = Math.max(0, Math.min(1, data.arousal));
+  water.style.height = (40 + 36 * ((valence + 1) / 2)) + '%';
+  water.style.setProperty('--swell', (2 + 7 * arousal) + 'px');
+  water.hidden = false;
+  water.classList.add('ready');
+  state.textContent = `Valence ${data.valence} (−1 low, +1 high); arousal ${data.arousal} (0 calm, 1 stirred). As of ${data.as_of}: ${data.source}.`;
+  for (const correction of data.corrections) {
+    const item = document.createElement('li');
+    if (correction.date) item.append(correction.date, document.createElement('br'));
+    item.append('Claimed: ' + correction.claimed, document.createElement('br'), 'Actually: ' + correction.actual);
+    corrections.append(item);
+  }
+}).catch(() => {
+  state.textContent = 'The tide reading and corrections could not be loaded.';
+});
+</script>
+</main>
+</body>
+</html>
